@@ -215,12 +215,6 @@ const Carrito = (() => {
     lineas.push("*Mis datos*");
     lineas.push(`Nombre: ${cliente.nombre}`);
     lineas.push(`Teléfono: ${cliente.telefono}`);
-    if (cliente.entrega === "despacho") {
-      lineas.push("Entrega: Despacho a domicilio");
-      lineas.push(`Dirección: ${[cliente.direccion, cliente.comuna].filter(Boolean).join(", ")}`);
-    } else {
-      lineas.push("Entrega: Retiro en tienda");
-    }
     if (cliente.comentarios) lineas.push(`Comentarios: ${cliente.comentarios}`);
     return lineas.join("\n");
   }
@@ -623,58 +617,17 @@ const Carrito = (() => {
       valor: guardado.telefono,
     });
 
-    const entregaBox = el("fieldset", { class: "cart-field cart-choice" });
-    entregaBox.appendChild(el("legend", { class: "cart-field__label" }, "Entrega *"));
-    const entregaActual = guardado.entrega === "retiro" ? "retiro" : "despacho";
-    [
-      ["despacho", "Despacho a domicilio"],
-      ["retiro", "Retiro en tienda"],
-    ].forEach(([valor, texto]) => {
-      const opt = el("label", { class: "cart-choice__option" });
-      const radio = el("input", { type: "radio", name: "c-entrega", value: valor });
-      radio.checked = valor === entregaActual;
-      opt.appendChild(radio);
-      opt.appendChild(el("span", {}, texto));
-      entregaBox.appendChild(opt);
-    });
-    form.appendChild(entregaBox);
-
-    const direccion = campo(form, {
-      id: "c-direccion",
-      label: "Dirección",
-      required: true,
-      autocomplete: "street-address",
-      placeholder: "Calle, número, depto.",
-      valor: guardado.direccion,
-    });
-    const comuna = campo(form, { id: "c-comuna", label: "Comuna", autocomplete: "address-level2", valor: guardado.comuna });
     const comentarios = campo(form, {
       id: "c-comentarios",
       label: "Comentarios",
       textarea: true,
-      placeholder: "Horario de entrega, indicaciones, etc.",
+      placeholder: "Dudas o indicaciones sobre tu pedido.",
     });
-
-    function entregaSeleccionada() {
-      const r = form.querySelector('input[name="c-entrega"]:checked');
-      return r ? r.value : "despacho";
-    }
-    function actualizarEntrega() {
-      const esDespacho = entregaSeleccionada() === "despacho";
-      direccion.wrap.hidden = !esDespacho;
-      comuna.wrap.hidden = !esDespacho;
-      direccion.input.required = esDespacho;
-    }
-    form.querySelectorAll('input[name="c-entrega"]').forEach((r) => r.addEventListener("change", actualizarEntrega));
-    actualizarEntrega();
 
     function datos() {
       return {
         nombre: nombre.input.value.trim(),
         telefono: telefono.input.value.trim(),
-        entrega: entregaSeleccionada(),
-        direccion: direccion.input.value.trim(),
-        comuna: comuna.input.value.trim(),
         comentarios: comentarios.input.value.trim(),
       };
     }
@@ -697,7 +650,6 @@ const Carrito = (() => {
       const errores = [
         marcar(nombre, d.nombre.length < 2 ? "Ingresa tu nombre." : ""),
         marcar(telefono, d.telefono.replace(/\D/g, "").length < 8 ? "Ingresa un teléfono válido." : ""),
-        marcar(direccion, d.entrega === "despacho" && d.direccion.length < 4 ? "Ingresa la dirección de despacho." : ""),
       ];
       const primerInvalido = form.querySelector(".is-invalid");
       if (primerInvalido) primerInvalido.focus();
