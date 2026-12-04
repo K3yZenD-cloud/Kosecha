@@ -92,6 +92,9 @@ function renderProductCard(product) {
     );
   }
 
+  const addBtn = Carrito.crearBotonTarjeta(product, abrirModalProducto);
+  if (addBtn) body.appendChild(addBtn);
+
   card.appendChild(body);
   card.addEventListener("click", () => abrirModalProducto(product));
   card.addEventListener("keydown", (e) => {
@@ -168,6 +171,9 @@ function abrirModalProducto(product) {
     });
     details.appendChild(variantsBox);
   }
+
+  const addSection = Carrito.crearSeccionModal(product, () => productModal.cerrar());
+  if (addSection) details.appendChild(addSection);
   content.appendChild(details);
 
   productModal.overlay.hidden = false;
@@ -365,6 +371,8 @@ async function cargarCatalogo() {
     } else {
       document.getElementById("logo-fallback").textContent = (data.businessName || "K")[0];
     }
+
+    Carrito.sincronizar(data);
 
     container.innerHTML = "";
     if (!data.sections || data.sections.length === 0) {

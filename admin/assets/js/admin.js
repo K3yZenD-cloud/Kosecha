@@ -103,6 +103,7 @@ function pintarMeta() {
   document.getElementById("tagline").value = catalog.tagline || "";
   document.getElementById("footer-note").value = catalog.footerNote || "";
   document.getElementById("contact").value = catalog.contact || "";
+  document.getElementById("whatsapp").value = catalog.whatsapp || "";
 
   const img = document.getElementById("logo-img");
   const fallback = document.getElementById("logo-fallback");
@@ -129,6 +130,7 @@ document.getElementById("save-meta-btn").addEventListener("click", async () => {
         tagline: document.getElementById("tagline").value,
         footerNote: document.getElementById("footer-note").value,
         contact: document.getElementById("contact").value,
+        whatsapp: document.getElementById("whatsapp").value,
       }),
     });
     flashSaved("Guardado ✓");

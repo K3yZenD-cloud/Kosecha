@@ -138,6 +138,7 @@ async function getCatalog() {
       tagline: metaData.tagline,
       footerNote: metaData.footer_note,
       contact: metaData.contact,
+      whatsapp: metaData.whatsapp || "",
       logo: metaData.logo_url,
       sections: sections,
     };
@@ -163,13 +164,14 @@ router.use(requireAuthApi);
 
 // Actualizar datos generales (nombre, tagline, etc.) - actualizacion parcial
 router.patch("/catalog/meta", express.json(), async (req, res) => {
-  const { businessName, tagline, footerNote, contact } = req.body || {};
+  const { businessName, tagline, footerNote, contact, whatsapp } = req.body || {};
   try {
     const updateData = {};
     if (typeof businessName === "string") updateData.business_name = businessName.trim();
     if (typeof tagline === "string") updateData.tagline = tagline.trim();
     if (typeof footerNote === "string") updateData.footer_note = footerNote.trim();
     if (typeof contact === "string") updateData.contact = contact.trim();
+    if (typeof whatsapp === "string") updateData.whatsapp = whatsapp.replace(/[^\d+]/g, "").slice(0, 20);
     updateData.updated_at = new Date().toISOString();
 
     const { error } = await supabaseAdmin

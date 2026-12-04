@@ -55,6 +55,7 @@ create table if not exists public.products (
 );
 
 alter table public.products add column if not exists wholesale_price text;
+alter table public.catalog_meta add column if not exists whatsapp text default '';
 alter table public.products add column if not exists variants jsonb not null default '[]'::jsonb;
 
 insert into public.catalog_meta (id, business_name, tagline, footer_note, contact)

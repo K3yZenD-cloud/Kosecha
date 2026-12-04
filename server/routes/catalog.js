@@ -64,13 +64,14 @@ router.use(requireAuthApi);
 
 // Datos generales del negocio (nombre, tagline, pie de página, contacto)
 router.put("/catalog/meta", express.json(), async (req, res) => {
-  const { businessName, tagline, footerNote, contact } = req.body || {};
+  const { businessName, tagline, footerNote, contact, whatsapp } = req.body || {};
   try {
     const catalog = await updateCatalog((c) => {
       if (typeof businessName === "string") c.businessName = businessName.trim();
       if (typeof tagline === "string") c.tagline = tagline.trim();
       if (typeof footerNote === "string") c.footerNote = footerNote.trim();
       if (typeof contact === "string") c.contact = contact.trim();
+      if (typeof whatsapp === "string") c.whatsapp = whatsapp.replace(/[^\d+]/g, "").slice(0, 20);
       return c;
     });
     res.json(catalog);

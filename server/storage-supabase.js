@@ -79,6 +79,7 @@ async function readCatalog() {
       tagline: metaData.tagline,
       footerNote: metaData.footer_note,
       contact: metaData.contact,
+      whatsapp: metaData.whatsapp || "",
       logo: metaData.logo_url,
       sections: sections,
     };
