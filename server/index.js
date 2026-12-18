@@ -2,7 +2,7 @@ require("dotenv").config();
 
 const path = require("path");
 const express = require("express");
-const session = require("express-session");
+const cookieSession = require("cookie-session");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 
@@ -90,19 +90,18 @@ app.use(
 
 app.use(express.json({ limit: "1mb" }));
 
+// La sesión del panel vive en una cookie firmada (no en la memoria del servidor):
+// sobrevive a reinicios/deploys y no necesita una base de datos de sesiones.
+// La expiración real se valida en el servidor (ver middleware/requireAuth.js).
 app.use(
-  session({
+  cookieSession({
     name: "kosecha.sid",
     secret: process.env.SESSION_SECRET || "clave-temporal-solo-para-desarrollo-local",
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-      httpOnly: true,
-      sameSite: "lax",
-      // secure:true requiere HTTPS. Actívalo al desplegar en producción con HTTPS.
-      secure: process.env.NODE_ENV === "production",
-      maxAge: 1000 * 60 * 60 * 8, // 8 horas
-    },
+    httpOnly: true,
+    sameSite: "lax",
+    // secure:true requiere HTTPS (Render lo entrega por defecto).
+    secure: process.env.NODE_ENV === "production",
+    maxAge: 1000 * 60 * 60 * 8, // 8 horas
   })
 );
 

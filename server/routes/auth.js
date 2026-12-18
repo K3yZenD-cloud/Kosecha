@@ -1,5 +1,8 @@
 const express = require("express");
 const bcrypt = require("bcryptjs");
+const { esSesionAdmin } = require("../middleware/requireAuth");
+
+const SESION_MS = 1000 * 60 * 60 * 8; // 8 horas, igual que la cookie
 
 const router = express.Router();
 
@@ -61,25 +64,22 @@ router.post("/login", async (req, res) => {
   }
 
   limpiarIntentos(ip);
-  req.session.regenerate((err) => {
-    if (err) {
-      return res.status(500).json({ error: "No se pudo iniciar sesión." });
-    }
-    req.session.isAdmin = true;
-    req.session.username = username;
-    res.json({ ok: true });
-  });
+  // Se reemplaza la sesión completa (equivale a regenerarla: no se reutiliza nada previo).
+  req.session = {
+    isAdmin: true,
+    username,
+    expiresAt: Date.now() + SESION_MS,
+  };
+  res.json({ ok: true });
 });
 
 router.post("/logout", (req, res) => {
-  req.session.destroy(() => {
-    res.clearCookie("kosecha.sid");
-    res.json({ ok: true });
-  });
+  req.session = null; // borra la cookie de sesión
+  res.json({ ok: true });
 });
 
 router.get("/status", (req, res) => {
-  res.json({ authenticated: !!(req.session && req.session.isAdmin) });
+  res.json({ authenticated: esSesionAdmin(req) });
 });
 
 module.exports = router;

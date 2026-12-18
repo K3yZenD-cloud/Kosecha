@@ -117,8 +117,9 @@ en internet conviene:
 
 - Servirlo detrás de HTTPS (y dejar `NODE_ENV=production` para que la cookie de sesión
   se marque como `secure`). Render lo hace automáticamente.
-- Reemplazar el almacenamiento de sesiones en memoria (`express-session` por defecto)
-  por uno persistente (ej. Redis) si corres más de una instancia o reinicias seguido.
+- La sesión del panel se guarda en una cookie firmada con `SESSION_SECRET`
+  (`cookie-session`), así que sobrevive a reinicios y no necesita Redis. Si cambias
+  `SESSION_SECRET`, todas las sesiones abiertas se cierran.
 - Nunca subir el archivo `.env` al repositorio (ya está en `.gitignore`); en Render,
   defínelo como variables de entorno del servicio.
 - Hacer respaldos periódicos de la base de datos y el storage de Supabase.

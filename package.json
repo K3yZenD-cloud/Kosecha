@@ -14,10 +14,10 @@
   "dependencies": {
     "@supabase/supabase-js": "^2.112.4",
     "bcryptjs": "^2.4.3",
+    "cookie-session": "^2.1.1",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "express-rate-limit": "^8.7.1",
-    "express-session": "^1.18.0",
     "helmet": "^8.3.0",
     "multer": "^2.0.1"
   },
